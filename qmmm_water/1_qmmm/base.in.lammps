@@ -1,0 +1,84 @@
+units           real
+atom_style      full
+boundary        p p p
+dielectric      1
+special_bonds   lj/coul 0.0 0.0 1.0
+bond_style      harmonic
+angle_style     harmonic
+dihedral_style  none
+improper_style  none
+pair_style      hybrid/overlay lj/cut/tip4p/long/opt 1 2 1 1 0.125 15 bjdisp 15
+kspace_style    pppm/tip4p 0.0001
+
+#read_data		data.lammps
+#read_restart	ini.restart
+reset_timestep	0
+
+group           OXYGEN type 1
+group           PROTON type 2
+group           SOLUTE type 3 4 5 6 7
+group           WATER union PROTON OXYGEN
+group           SOLVENT union WATER
+set             group SOLUTE charge 0.0
+
+# J. Phys. Chem. B, Vol. 112, No. 30, 2008. TIP4P-EW.
+include c6_lj
+
+#QM-MM dispersion: alpha_ij(a.u.)=sqrt(alpha_i*alpha_j), scaling factor 1.40 (0.53 for H), C6 from D3 in kcal/mol*Ang^6
+include c6_bjdisp
+
+## set new xyz
+
+neighbor        2.0 multi
+variable        sname index qmmm
+variable    		Egrid equal 0
+neigh_modify    every 2 delay 4 check yes
+neigh_modify    exclude group SOLUTE SOLUTE
+neigh_modify    one 4000
+
+compute         tempSolvent SOLVENT temp
+compute     		edisp all pair bjdisp
+
+bond_coeff      1 450 0.9572
+angle_coeff     1 55 104.52
+
+# weight supercell_factor cubeID RepXmeta (TIP4P typeO typeH bond_length theta qdist cubeID_tip4p_O)
+fix             oGrid OXYGEN gridforce/net -1 1 0 O TIP4P 1 2 0.9572 104.52 0.125 0
+fix             hGrid PROTON gridforce/net -1 1 1 H TIP4P 1 2 0.9572 104.52 0.125 0
+
+fix_modify      oGrid energy yes             # include grid energy to lammps total energy
+fix_modify      hGrid energy yes             # include grid energy to lammps total energy
+
+variable        Egrid_O equal f_oGrid[1]
+variable        EgridInd_O equal f_oGrid[2]
+variable        EgridRep_O equal f_oGrid[3]
+variable        Egrid_H equal f_hGrid[1]
+variable        EgridInd_H equal f_hGrid[2]
+variable        EgridRep_H equal f_hGrid[3]
+
+#CUBEPOSITION
+
+thermo_style    custom temp c_tempSolvent etotal ke pe ebond eangle evdwl ecoul elong press v_Egrid_O v_EgridInd_O v_EgridRep_O v_Egrid_H v_EgridInd_H v_EgridRep_H c_edisp
+thermo_modify   line multi format float %10.5f
+thermo          100
+timestep        1.0
+
+##
+compute         fdisp SOLUTE force/tally SOLVENT
+fix             showf all ave/atom 1 200 200 c_fdisp[*]
+dump            11 SOLUTE custom 100 dispf.ave id type xu yu zu f_showf[*]
+dump_modify     11 sort id
+###
+
+fix             5 SOLVENT momentum 1 linear 1 1 1 angular
+fix             shakeH SOLVENT shake 0.0001 20 500 a 1 b 1
+#velocity        all create 300.0 4285761 dist uniform
+dump            1 all custom 1000 ${sname}.emd.lammpstrj id type xu yu zu fx fy fz
+fix             2 SOLVENT nvt temp 300.0 300.0 100.0
+#write_restart		ini.restart
+restart         500000 ${sname}.*.restart
+run             0 # 0.5 ns
+unfix           2
+undump          1
+unfix           shakeH
+unfix           5

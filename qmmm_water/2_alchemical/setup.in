@@ -1,0 +1,40 @@
+# Transformation of Pauli repulsion in DFT-CES2 (fix pauli/mesa): using frozen solute density to obtain blurred cubes of water 
+# Coulomb and dispersion interactions are turned off.
+# Force field from the production input with bjdisp removed.
+# For the particular run of this alchemical transformation, NO fix gridforce will be used.
+# NO fix shake / thermostat are needed to be defined in "this" file which will be included in the window inputs after declaration of fix pauli/mesa.
+
+units           real
+atom_style      full
+boundary        p p p
+dielectric      1
+special_bonds   lj/coul 0.0 0.0 1.0
+bond_style      harmonic
+angle_style     harmonic
+variable        readcmd index read_data 
+${readcmd}      ${start}
+
+pair_style      lj/cut/tip4p/long/opt 1 2 1 1 0.125 15
+kspace_style    pppm/tip4p 0.0001
+pair_coeff      1 1 0.162750 3.164350 
+pair_coeff      1 2 0.0 0.0
+pair_coeff      2 2 0.0 0.0
+pair_coeff      * 3*7 0.0 0.0 
+bond_coeff      1 450 0.9572
+angle_coeff     1 55 104.52
+
+group           OXYGEN type 1
+group           PROTON type 2
+group           SOLUTE type 3 4 5 6 7
+group           WATER union PROTON OXYGEN
+group           SOLVENT union WATER
+set             group SOLUTE charge 0.0 
+
+neighbor        2.0 multi
+neigh_modify    every 2 delay 4 check yes
+neigh_modify    exclude group SOLUTE SOLUTE
+neigh_modify    one 4000
+
+# zero potential (Coulomb off) + blurred densities from the last QM step; cubeID 0 = O, 1 = H
+grid            3 0 empty.cube c_rho_oxygen.cube c_rho_hydrogen.cube
+timestep        1.0

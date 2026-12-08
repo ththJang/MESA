@@ -1,0 +1,18 @@
+# step 1: Pauli-only run at fully coupled state (lambda = 1; MESA and linear coincide there)
+# run: lmp_mpi -in in.1_equil   ->  equil.data, equil.restart
+
+# settings
+variable        start   index pauli_start.data      # start structure (data file)
+
+include setup.in
+fix mesaW SOLVENT pauli/mesa 0 O 1 H typeO 1 lambda 1.0 temp 300.0
+fix_modify mesaW energy yes
+fix 5 SOLVENT momentum 1 linear 1 1 1 angular
+fix shakeH SOLVENT shake 0.0001 20 0 b 1 a 1
+fix 2 SOLVENT nvt temp 300.0 300.0 100.0
+compute tempSolvent SOLVENT temp
+thermo_style custom step c_tempSolvent pe f_mesaW[3] f_mesaW[4] f_mesaW[5] # diagnostics
+thermo 1000
+run 100000
+write_data equil.data nocoeff
+write_restart equil.restart

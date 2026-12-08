@@ -1,0 +1,29 @@
+# QM-MM dispersion (bjdisp): alpha_ij(a.u.) = sqrt(alpha_i*alpha_j), scaling 1.400 (O) / 0.530 (H), C6 in kcal/mol*Ang^6
+# alpha_ii: O_w 5.2, H_w 1.693, type3 11.1246, type4 7.6985, type5 1.4941, type6 4.6003, type7 4.3317
+# converted from base.in.lammps.original (buck/coul/long); C6 unchanged, H scaling 0.500 -> 0.530
+pair_coeff 1 3 bjdisp 7.605772 1.4000 190.094244
+pair_coeff 1 4 bjdisp 6.327100 1.4000 224.395174
+pair_coeff 1 5 bjdisp 2.787323 1.4000 78.239176
+pair_coeff 1 6 bjdisp 4.890985 1.4000 158.982165
+pair_coeff 1 7 bjdisp 4.746016 1.4000 143.304587
+pair_coeff 2 3 bjdisp 4.339804 0.5300 103.784655
+pair_coeff 2 4 bjdisp 3.610202 0.5300 122.511735
+pair_coeff 2 5 bjdisp 1.590429 0.5300 42.715790
+pair_coeff 2 6 bjdisp 2.790764 0.5300 86.798573
+pair_coeff 2 7 bjdisp 2.708046 0.5300 78.239176
+# solute-solute pairs: excluded by neigh_modify, set to zero
+pair_coeff 3 3 bjdisp 0.0 0.0 0.0
+pair_coeff 3 4 bjdisp 0.0 0.0 0.0
+pair_coeff 3 5 bjdisp 0.0 0.0 0.0
+pair_coeff 3 6 bjdisp 0.0 0.0 0.0
+pair_coeff 3 7 bjdisp 0.0 0.0 0.0
+pair_coeff 4 4 bjdisp 0.0 0.0 0.0
+pair_coeff 4 5 bjdisp 0.0 0.0 0.0
+pair_coeff 4 6 bjdisp 0.0 0.0 0.0
+pair_coeff 4 7 bjdisp 0.0 0.0 0.0
+pair_coeff 5 5 bjdisp 0.0 0.0 0.0
+pair_coeff 5 6 bjdisp 0.0 0.0 0.0
+pair_coeff 5 7 bjdisp 0.0 0.0 0.0
+pair_coeff 6 6 bjdisp 0.0 0.0 0.0
+pair_coeff 6 7 bjdisp 0.0 0.0 0.0
+pair_coeff 7 7 bjdisp 0.0 0.0 0.0

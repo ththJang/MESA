@@ -1,0 +1,51 @@
+# step 2 (main input): all MESA windows of one set
+# run: lmp_mpi -in in.2_mesa_window
+# each window: read equil.restart, new velocities, neq steps of equilibration at its lambda (no output),
+# then nprod steps of production written to win_NN.dat (200 ps + 500 ps);
+# output runs/setA/win_NN.dat (fix vector every 0.1 ps), runs/setA/win_NN.restart, runs/setA/log_NN.lammps
+# window NN = line NN+1 of the window file (lambda); the lamlist of mesa_fixes.inc must be the same window set
+# settings
+variable        windows  index windows_mesa.txt     # lambda of each window, one per line (MESA-4: windows_mesa4.txt)
+variable        nwin     index 23                   # number of windows = lines of the window file (MESA-4: 22)
+variable        set      index A                    # name of this set of windows
+variable        seedbase index 1000                 # seed of window NN = seedbase + NN
+variable        neq      index 200000               # equilibration steps per window (200 ps), not written
+variable        nprod    index 500000               # production steps per window (500 ps), written to win_NN.dat
+variable        outdir   index runs
+variable        start    index equil.restart        # start structure of every window (from in.1_equil)
+variable        readcmd  index read_restart
+
+variable        lamv file ${windows}                # lambda of the current window
+variable        widx loop 0 $(v_nwin-1) pad         # window index 00, 01, ..., nwin-1
+shell           mkdir ${outdir} ${outdir}/set${set}
+
+label           window
+clear
+log             ${outdir}/set${set}/log_${widx}.lammps
+variable        seed equal ${seedbase}+${widx}
+include setup.in
+include mesa_fixes.inc
+
+fix 5 SOLVENT momentum 1 linear 1 1 1 angular
+fix shakeH SOLVENT shake 0.0001 20 0 b 1 a 1
+fix 2 SOLVENT nvt temp 300.0 300.0 100.0
+velocity SOLVENT create 300.0 ${seed} mom yes rot no dist gaussian
+thermo 1000
+run ${neq}
+
+## output
+# one fix mesaW (whole water molecules), written every 100 steps (0.1 ps)
+# columns of f_mesaW[*] (fix vector; size 6 + K):
+#   1 path energy   2 dU/dlam   3 sum of V on the solvent atoms   4 atoms with beta*V > vcore   5 max beta*V on a solvent atom   6 lambda
+#   7 ... 6+K   path energy at lamlist[0] ... lamlist[K-1]   (MESA: K = 23, columns 7-29; MESA-4: K = 22, columns 7-28)
+# all energies in kcal/mol (units real)
+
+fix mesaout all ave/time 100 1 100 f_mesaW[*] file ${outdir}/set${set}/win_${widx}.dat
+
+## output
+
+run ${nprod}
+write_restart ${outdir}/set${set}/win_${widx}.restart
+next            widx
+next            lamv                                # after the last line of the window file: the jump is skipped, the loop ends
+jump            SELF window

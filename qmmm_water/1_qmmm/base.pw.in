@@ -1,0 +1,33 @@
+&CONTROL
+  calculation = "scf",
+  pseudo_dir  = "./pseudo",
+  prefix      = "solute",
+  outdir      = "./solute",
+  tprnfor     = .true.,
+/
+&SYSTEM
+  ibrav       = 0,
+  nat         = 29,
+  ntyp        = 3,
+  ecutwfc     = 40.0,
+  ecutrho     = 320.0,
+  occupations = "fixed",
+/
+&ELECTRONS
+  conv_thr    = 1.D-7,
+  mixing_beta = 0.7D0,
+  electron_maxstep = 150,
+/
+ATOMIC_SPECIES
+C  12.0  C.pbe-n-kjpaw_psl.0.1.UPF
+O  16.0  O.pbe-n-kjpaw_psl.0.1.UPF
+H  1.0  H.pbe-kjpaw_psl.0.1.UPF
+CELL_PARAMETERS {angstrom}
+31.1845 0.0 0.0
+0.0 31.1845 0.0
+0.0 0.0 31.1845
+ATOMIC_POSITIONS {angstrom}
+###qmxyz
+ATOMIC_FORCES
+###dispf
+K_POINTS gamma
